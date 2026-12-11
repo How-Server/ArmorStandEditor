@@ -6,6 +6,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemFrameInventory implements Container {
@@ -77,7 +78,7 @@ public class ItemFrameInventory implements Container {
         this.entity.setItem(stack);
         if (!stack.isEmpty() && stack.getCount() > 1) {
             if (!player.getInventory().add(singleStack)) {
-                player.drop(singleStack, false);
+                player.drop(singleStack, false, Prediction.SERVER_ONLY);
             }
             return;
         }
