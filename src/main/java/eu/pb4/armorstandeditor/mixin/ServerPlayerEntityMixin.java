@@ -6,8 +6,9 @@ import eu.pb4.armorstandeditor.config.ConfigManager;
 import eu.pb4.armorstandeditor.gui.BaseWorldGui;
 import eu.pb4.armorstandeditor.util.ArmorStandData;
 import eu.pb4.armorstandeditor.util.PlayerExt;
-import eu.pb4.sgui.api.GuiHelpers;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import eu.pb4.armorstandeditor.EditorActions;
+import eu.pb4.sgui.api.SguiUtils;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.component.DataComponents;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -50,7 +51,7 @@ public abstract class ServerPlayerEntityMixin extends Player implements PlayerEx
 
     @Inject(method = "hurtServer", at = @At("TAIL"))
     private void ase$closeOnDamage(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (GuiHelpers.getCurrentGui((ServerPlayer) (Object) this) instanceof BaseWorldGui baseGui) {
+        if (SguiUtils.getCurrentGui((ServerPlayer) (Object) this) instanceof BaseWorldGui baseGui) {
             baseGui.close();
         }
     }
@@ -70,9 +71,10 @@ public abstract class ServerPlayerEntityMixin extends Player implements PlayerEx
                 ase$tickTimer++;
                 if (ase$tickTimer > 10 && this.getMainHandItem().getItem() == ConfigManager.getConfig().armorStandTool
                 && !this.getMainHandItem().has(DataComponents.CUSTOM_MODEL_DATA)
-                && Permissions.check(this, "armor_stand_editor")) {
+                && EditorActions.OPEN_EDITOR.canUse(this)) {
                     ase$tickTimer = 0;
-                    var armorStands = this.level().getEntitiesOfClass(ArmorStand.class, new AABB(this.blockPosition().offset(10, 10, 10).getCenter(), this.blockPosition().offset(-10, -10, -10).getCenter()), entity -> !entity.isMarker());
+                    var box = new AABB(Vec3.atCenterOf(this.blockPosition().offset(10, 10, 10)), Vec3.atCenterOf(this.blockPosition().offset(-10, -10, -10)));
+                    var armorStands = this.level().getEntitiesOfClass(ArmorStand.class, box, entity -> !entity.isMarker());
 
                     ParticleOptions particleEffect = new DustParticleOptions(ARGB.colorFromFloat(0, 0.8f, 0.2f, 0.2f), 1f);
 
@@ -86,7 +88,7 @@ public abstract class ServerPlayerEntityMixin extends Player implements PlayerEx
                                 0.2f, 0.2f, 0.2f, 0.1f, 3));
                     }
 
-                    List<ItemFrame> itemFrames = this.level().getEntitiesOfClass(ItemFrame.class, new AABB(this.blockPosition().offset(10, 10, 10).getCenter(), this.blockPosition().offset(-10, -10, -10).getCenter()), entity -> true);
+                    List<ItemFrame> itemFrames = this.level().getEntitiesOfClass(ItemFrame.class, box,entity -> true);
 
                     ParticleOptions particleEffect2 = new DustParticleOptions(ARGB.colorFromFloat(0, 0.2f, 0.8f, 0.2f), 1f);
 

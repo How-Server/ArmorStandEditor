@@ -1,23 +1,25 @@
 package eu.pb4.armorstandeditor.util;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import eu.pb4.armorstandeditor.GenericModInfo;
 import eu.pb4.armorstandeditor.config.ArmorStandPreset;
 import eu.pb4.armorstandeditor.config.ConfigManager;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import java.util.Iterator;
@@ -29,31 +31,31 @@ public class GeneralCommands {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(
                     literal("armorstandeditor")
-                            .requires(Permissions.require("armor_stand_editor.commands.main", true))
+                            .requires(FabricPermissionBridge.require(Identifier.fromNamespaceAndPath("armor_stand_editor", "command/main"), true))
                             .executes(GeneralCommands::about)
                             .then(literal("reload")
-                                    .requires(Permissions.require("armor_stand_editor.commands.reload", 4))
+                                    .requires(FabricPermissionBridge.require(Identifier.fromNamespaceAndPath("armor_stand_editor", "command/reload"), PermissionLevel.OWNERS))
                                     .executes(GeneralCommands::reloadConfig)
                             )
                             .then(literal("give")
                                     .then(Commands.argument("targets", EntityArgument.players())
-                                            .requires(Permissions.require("armor_stand_editor.commands.give", 2))
+                                            .requires(FabricPermissionBridge.require(Identifier.fromNamespaceAndPath("armor_stand_editor", "command/give"), PermissionLevel.GAMEMASTERS))
                                             .executes(GeneralCommands::giveTool)
                             ))
                             .then(literal("save-preset")
-                                    .then(Commands.argument("id", StringArgumentType.word())
-                                            .then(Commands.argument("name", StringArgumentType.greedyString())
-                                                    .requires(Permissions.require("armor_stand_editor.commands.save_preset", 3))
+                                    .then(Commands.argument("id", StringArgument.word())
+                                            .then(Commands.argument("name", StringArgument.greedyString())
+                                                    .requires(FabricPermissionBridge.require(Identifier.fromNamespaceAndPath("armor_stand_editor", "command/save_preset"), PermissionLevel.GAMEMASTERS))
                                                     .executes(GeneralCommands::savePreset)
                                             )
                                     ))
                             .then(literal("delete-preset")
-                                    .then(Commands.argument("id", StringArgumentType.word())
-                                            .requires(Permissions.require("armor_stand_editor.commands.delete_preset", 3))
+                                    .then(Commands.argument("id", StringArgument.word())
+                                            .requires(FabricPermissionBridge.require(Identifier.fromNamespaceAndPath("armor_stand_editor", "command/delete_preset"), PermissionLevel.GAMEMASTERS))
                                             .executes(GeneralCommands::deletePreset)
                                     ))
                             .then(literal("list-preset")
-                                            .requires(Permissions.require("armor_stand_editor.commands.list_presets", 3))
+                                            .requires(FabricPermissionBridge.require(Identifier.fromNamespaceAndPath("armor_stand_editor", "command/list_presets"), PermissionLevel.GAMEMASTERS))
                                             .executes(GeneralCommands::listPresets)
                                     )
             );
@@ -145,7 +147,7 @@ public class GeneralCommands {
         EntitySelector entitySelector = context.getArgument("targets", EntitySelector.class);
 
         for (ServerPlayer player : entitySelector.findPlayers(context.getSource())) {
-            player.getInventory().placeItemBackInInventory(itemStack);
+            player.getInventory().placeItemBackInInventory(itemStack, Prediction.SERVER_ONLY);
             context.getSource().sendSuccess(() -> TextUtils.command("give", player.getDisplayName()), true);
         }
 

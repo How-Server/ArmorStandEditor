@@ -31,9 +31,9 @@ public class ModifyPoseGui extends BaseWorldGui {
         }
 
         var wool = switch (this.rotationType) {
-            case PITCH -> Items.RED_WOOL;
-            case YAW -> Items.GREEN_WOOL;
-            case ROLL -> Items.BLUE_WOOL;
+            case PITCH -> Items.WOOL.red();
+            case YAW -> Items.WOOL.green();
+            case ROLL -> Items.WOOL.blue();
         };
 
         this.setSlot(0, baseElement(wool, "action.rotate.angle." + this.rotationType.name().toLowerCase(Locale.ROOT), false).setCallback((x, y, z, c) -> {
@@ -72,7 +72,7 @@ public class ModifyPoseGui extends BaseWorldGui {
         );
 
         this.setSlot(7, baseElement(Items.LEVER, "action.pose.reset", false)
-                .setCallback((x, y, z) -> {
+                .setCallback(() -> {
                     this.playSound(SoundEvents.UI_BUTTON_CLICK, 0.5f, 1f);
 
                     var armorStand = this.context.armorStand;
@@ -87,8 +87,8 @@ public class ModifyPoseGui extends BaseWorldGui {
 
             var delta = slot - current;
 
-            this.context.rotationDelta = Mth.clamp(this.context.rotationDelta + delta, 0, 360);
-            this.player.displayClientMessage(TextUtils.gui("action.rotate.set", this.context.rotationDelta), true);
+            this.context.rotationDelta = Math.clamp(this.context.rotationDelta + delta, 0, 360);
+            this.player.sendSystemMessage(TextUtils.gui("action.rotate.set", this.context.rotationDelta), true);
 
             this.playSound(SoundEvents.NOTE_BLOCK_HAT, 0.5f, 1f);
             this.player.connection.send(new ClientboundSetHeldSlotPacket(this.selectedSlot));

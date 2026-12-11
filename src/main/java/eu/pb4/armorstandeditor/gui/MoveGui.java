@@ -40,10 +40,10 @@ public class MoveGui extends BaseWorldGui {
     @Override
     protected void buildUi() {
         var wool = switch (this.currentAxis) {
-            case LOOK -> Items.WHITE_WOOL;
-            case X -> Items.RED_WOOL;
-            case Y -> Items.GREEN_WOOL;
-            case Z -> Items.BLUE_WOOL;
+            case LOOK -> Items.WOOL.white();
+            case X -> Items.WOOL.red();
+            case Y -> Items.WOOL.green();
+            case Z -> Items.WOOL.blue();
         };
 
         var moveBase = ((int) (this.context.moveBlockDelta * 100)) / 100d;
@@ -132,8 +132,8 @@ public class MoveGui extends BaseWorldGui {
             var delta = slot - current;
 
             if (current == 3) {
-                this.context.moveRotationDelta = Mth.clamp(this.context.moveRotationDelta + delta, 0, 360);
-                this.player.displayClientMessage(TextUtils.gui("action.move.rotate.set", this.context.moveRotationDelta), true);
+                this.context.moveRotationDelta = Math.clamp(this.context.moveRotationDelta + delta, 0, 360);
+                this.player.sendSystemMessage(TextUtils.gui("action.move.rotate.set", this.context.moveRotationDelta), true);
             } else {
                 double value;
                 if ((this.context.moveBlockDelta == 0.1 && delta < 0) || this.context.moveBlockDelta < 0.1) {
@@ -142,8 +142,8 @@ public class MoveGui extends BaseWorldGui {
                     value = ((int) (this.context.moveBlockDelta * 10d + delta)) / 10d;
                 }
 
-                this.context.moveBlockDelta = Mth.clamp(value, 0, 5);
-                this.player.displayClientMessage(TextUtils.gui("action.move.set", this.context.moveBlockDelta), true);
+                this.context.moveBlockDelta = Math.clamp(value, 0, 5);
+                this.player.sendSystemMessage(TextUtils.gui("action.move.set", this.context.moveBlockDelta), true);
 
             }
 
@@ -175,7 +175,7 @@ public class MoveGui extends BaseWorldGui {
                     pos.z + this.playerLookingDirection.getStepZ() * v
             );
         }
-        if (!CommonProtection.canInteractEntity(this.context.player.level(), this.context.armorStand, this.context.player.getGameProfile(), this.context.player)) {
+        if (!CommonProtection.canInteractEntity(this.context.player.level(), this.context.armorStand, this.context.player.nameAndId(), this.context.player)) {
             this.context.armorStand.setPos(pos);
         }
     }
